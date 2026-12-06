@@ -952,30 +952,24 @@ body:has(#futebolModal[open]) { overflow: hidden !important; }
 </style>
 <style id="cec-video-compacto">#video-conheca-colonial + #galeria{padding-top:28px;}</style>
 
-<style id="cec-fachada-mobile-sem-sobra">
+<style id="cec-fachada-mobile-cobertura-real">
+/* Mobile: a abertura ocupa apenas a altura visivel. A foto permanece fixa
+   durante a passagem das coberturas superior e inferior, dentro do recorte. */
 @media (max-width:650px) {
+  #cec-transicao-cobertura {--cec-foto-h:48vw;--cec-painel-h:62vw;}
   #cec-transicao-cobertura #cec-parallax-painel {
-    position:relative!important;top:auto!important;bottom:auto!important;
-    width:100%!important;height:var(--cec-foto-h)!important;
-    min-height:0!important;max-height:var(--cec-foto-h)!important;
-    margin:0!important;padding:0!important;border:0!important;
-    overflow:hidden!important;isolation:isolate;
-    background:#173956 url("Fachada do Colonial Esporte Clube.png") center center/cover no-repeat!important;
+    position:relative;top:auto;z-index:0;
+    height:var(--cec-foto-h);min-height:var(--cec-foto-h);max-height:var(--cec-foto-h);
+    margin:0;padding:0;border:0;overflow:hidden;
+    background:#173956 url("Fachada do Colonial Esporte Clube.png") center 48%/cover no-repeat;
   }
   #cec-transicao-cobertura #cec-parallax-painel img {
-    position:absolute!important;inset:0 0 auto!important;
-    width:100%!important;height:calc(100% + 36px)!important;
-    min-height:0!important;max-height:none!important;margin:0!important;
-    object-fit:cover!important;object-position:center 48%!important;
-    transform:translate3d(0,var(--cec-mobile-deslocamento,-18px),0)!important;
-    display:block!important;
+    position:absolute;top:0;left:0;width:100%;height:var(--cec-painel-h);
+    max-width:none;max-height:none;object-fit:cover;object-position:center 48%;
+    transform:translate3d(0,var(--cec-cobertura-y,calc(var(--cec-foto-h) - var(--cec-painel-h))),0);
+    transition:none;will-change:transform;
   }
-  #cec-transicao-cobertura #cec-intervalo-foto {display:none!important;height:0!important;margin:0!important;padding:0!important;}
-  #cec-transicao-cobertura #cec-cobertura-superior > #noticias {padding-bottom:24px;}
-  #cec-transicao-cobertura #beneficios-associados {padding-top:24px!important;}
-}
-@media (max-width:650px) and (prefers-reduced-motion:reduce) {
-  #cec-transicao-cobertura #cec-parallax-painel img {transform:translateY(-18px)!important;}
+  #cec-transicao-cobertura #cec-intervalo-foto {height:0;margin:0;padding:0;border:0;}
 }
 </style>
 </head>
@@ -1312,24 +1306,31 @@ biribaModal.addEventListener('click',e=>{if(e.target===biribaModal)biribaModal.c
 <script id="cec-fachada-mobile-rolagem">
 (function(){
   const painel=document.getElementById('cec-parallax-painel');
-  if(!painel)return;
+  const foto=painel&&painel.querySelector('img');
+  const header=document.querySelector('.header');
+  if(!painel||!foto)return;
   const mobile=window.matchMedia('(max-width:650px)');
-  let pendente=false;
+  let agendado=false;
   function atualizar(){
-    pendente=false;
-    if(!mobile.matches){painel.style.removeProperty('--cec-mobile-deslocamento');return;}
+    agendado=false;
+    if(!mobile.matches){painel.style.removeProperty('--cec-cobertura-y');return;}
     const r=painel.getBoundingClientRect();
-    const topo=document.querySelector('.header');
-    const limite=topo?topo.getBoundingClientRect().bottom:0;
-    const progresso=Math.max(0,Math.min(1,(limite+r.height-r.top)/(2*r.height||1)));
-    painel.style.setProperty('--cec-mobile-deslocamento',(-36+36*progresso)+'px');
+    const topo=header?Math.max(0,header.getBoundingClientRect().bottom):0;
+    const sobra=Math.max(0,foto.offsetHeight-r.height);
+    // Antes de chegar ao cabecalho, a foto acompanha a abertura. Depois
+    // permanece na mesma coordenada da tela enquanto o bloco inferior a cobre.
+    // O recorte do painel impede qualquer area adicional de participar do layout.
+    const y=Math.min(r.height,Math.max(-sobra,topo-r.top));
+    painel.style.setProperty('--cec-cobertura-y',y+'px');
   }
-  function agendar(){if(!pendente){pendente=true;requestAnimationFrame(atualizar);}}
+  function agendar(){if(!agendado){agendado=true;requestAnimationFrame(atualizar);}}
   window.addEventListener('scroll',agendar,{passive:true});
   window.addEventListener('resize',agendar,{passive:true});
   window.addEventListener('pageshow',agendar);
-  if(window.visualViewport)window.visualViewport.addEventListener('resize',agendar,{passive:true});
-  agendar();
+  if(window.visualViewport){window.visualViewport.addEventListener('resize',agendar,{passive:true});window.visualViewport.addEventListener('scroll',agendar,{passive:true});}
+  if('ResizeObserver' in window){const obs=new ResizeObserver(agendar);obs.observe(painel);if(header)obs.observe(header);}
+  foto.addEventListener('load',agendar);
+  atualizar();
 })();
 </script>
 </body></html>
