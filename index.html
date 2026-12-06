@@ -735,17 +735,17 @@ body:has(#futebolModal[open]) { overflow: hidden !important; }
 <!-- SOBREPOSIÇÃO NATURAL: não há cortina, abertura, máscara nem animação JS.
      Os dois blocos REAIS do site deslizam sobre a mesma foto durante a rolagem. -->
 <style id="cec-css-sobreposicao-natural">
-  #cec-transicao-cobertura {position:relative;isolation:isolate;background:#f2f5fa;--cec-foto-h:calc(100vw * 9 / 16);--cec-topo:82px;}
-  #cec-parallax-painel {position:sticky;top:var(--cec-topo);z-index:0;width:100%;height:var(--cec-foto-h);min-height:var(--cec-foto-h);overflow:hidden;background:#f2f5fa;display:block;}
-  #cec-parallax-painel img {display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:center;filter:none;transform:none;}
+  #cec-transicao-cobertura {position:relative;isolation:isolate;background:#f2f5fa;--cec-foto-h:min(42vw, 420px, 52vh);--cec-painel-h:min(56vw, 540px, 72vh);--cec-topo:82px;}
+  #cec-parallax-painel {position:sticky;top:var(--cec-topo);z-index:0;width:100%;height:var(--cec-painel-h);min-height:var(--cec-painel-h);margin-top:calc(var(--cec-foto-h) - var(--cec-painel-h));overflow:hidden;background:#f2f5fa;display:block;}
+  #cec-parallax-painel img {display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;object-position:center 48%;filter:none;transform:none;}
   /* A seção de notícias substitui o vídeo como cobertura superior, sem alterar seus cartões. */
-  #cec-cobertura-superior {position:relative;z-index:2;margin-top:calc(-1 * var(--cec-foto-h));background:#f2f5fa;display:flow-root;}
-  #cec-intervalo-foto {height:var(--cec-foto-h);pointer-events:none;position:relative;z-index:0;}
+  #cec-cobertura-superior {position:relative;z-index:2;margin-top:0;background:#f2f5fa;display:flow-root;}
+  #cec-intervalo-foto {height:0;pointer-events:none;position:relative;z-index:0;}
   #cec-transicao-cobertura #beneficios-associados {position:relative!important;z-index:3!important;margin:0!important;border-radius:0!important;background:#fff!important;min-height:0!important;height:auto!important;box-shadow:0 -6px 18px rgba(4,20,44,.1);}
   /* A cobertura inferior continua nas secoes seguintes, sem aumentar o quadro dos associados. */
   #cec-transicao-cobertura > #social, #cec-transicao-cobertura > #capoeira {position:relative;z-index:3;}
   #cec-transicao-cobertura #beneficios-associados .cec-associados-brasao {background-size:auto 105%;}
-  @media(max-width:650px){#cec-transicao-cobertura{--cec-topo:68px;}#cec-transicao-cobertura #beneficios-associados{box-shadow:none!important;padding:36px 18px 32px;}}
+  @media(max-width:650px){#cec-transicao-cobertura{--cec-topo:68px;--cec-foto-h:48vw;--cec-painel-h:62vw;}#cec-parallax-painel img{object-position:center 48%;}#cec-transicao-cobertura #beneficios-associados{box-shadow:none!important;padding:36px 18px 32px;}}
 
 </style>
 <script id="cec-ajuste-proporcao-fachada">
@@ -757,10 +757,8 @@ body:has(#futebolModal[open]) { overflow: hidden !important; }
   if (!bloco || !foto) return;
   function ajustarAltura() {
     if (topo) bloco.style.setProperty('--cec-topo', `${topo.getBoundingClientRect().height}px`);
-    const largura = bloco.getBoundingClientRect().width;
-    if (largura > 0 && foto.naturalWidth && foto.naturalHeight) {
-      bloco.style.setProperty('--cec-foto-h', `${largura * foto.naturalHeight / foto.naturalWidth}px`);
-    }
+    // Alturas definidas no CSS responsivo: painel maior que a abertura.
+    // Nao sobrescrever a abertura com a proporcao integral da imagem.
   }
   foto.addEventListener('load', ajustarAltura);
   ajustarAltura();
@@ -919,7 +917,7 @@ body:has(#futebolModal[open]) { overflow: hidden !important; }
 <style id="cec-noticias-navegacao">
 #noticias {scroll-margin-top: 115px;}
 /* Reserva a altura da fachada mesmo enquanto a imagem externa carrega. */
-#cec-parallax-painel {min-height:var(--cec-foto-h);}
+#cec-parallax-painel {min-height:var(--cec-painel-h);}
 </style>
 <style id="cec-anmielle-tamanho-acao">
 /* Notícias: duas linhas alinhadas, com imagens de medidas idênticas. */
@@ -953,6 +951,33 @@ body:has(#futebolModal[open]) { overflow: hidden !important; }
 }
 </style>
 <style id="cec-video-compacto">#video-conheca-colonial + #galeria{padding-top:28px;}</style>
+
+<style id="cec-fachada-mobile-sem-sobra">
+@media (max-width:650px) {
+  #cec-transicao-cobertura #cec-parallax-painel {
+    position:relative!important;top:auto!important;bottom:auto!important;
+    width:100%!important;height:var(--cec-foto-h)!important;
+    min-height:0!important;max-height:var(--cec-foto-h)!important;
+    margin:0!important;padding:0!important;border:0!important;
+    overflow:hidden!important;isolation:isolate;
+    background:#173956 url("Fachada do Colonial Esporte Clube.png") center center/cover no-repeat!important;
+  }
+  #cec-transicao-cobertura #cec-parallax-painel img {
+    position:absolute!important;inset:0 0 auto!important;
+    width:100%!important;height:calc(100% + 36px)!important;
+    min-height:0!important;max-height:none!important;margin:0!important;
+    object-fit:cover!important;object-position:center 48%!important;
+    transform:translate3d(0,var(--cec-mobile-deslocamento,-18px),0)!important;
+    display:block!important;
+  }
+  #cec-transicao-cobertura #cec-intervalo-foto {display:none!important;height:0!important;margin:0!important;padding:0!important;}
+  #cec-transicao-cobertura #cec-cobertura-superior > #noticias {padding-bottom:24px;}
+  #cec-transicao-cobertura #beneficios-associados {padding-top:24px!important;}
+}
+@media (max-width:650px) and (prefers-reduced-motion:reduce) {
+  #cec-transicao-cobertura #cec-parallax-painel img {transform:translateY(-18px)!important;}
+}
+</style>
 </head>
 <body>
 <div class="top"><span class="top-local">COLONIAL ESPORTE CLUBE • PAPUCAIA • CACHOEIRAS DE MACACU / RJ</span><div class="top-sociais"><span>CANAIS OFICIAIS</span><div aria-label="Redes sociais do Colonial Esporte Clube" class="cec-redes"><a aria-label="Facebook do Colonial Esporte Clube" href="https://www.facebook.com/share/1ChxWRWNmA/" rel="noopener noreferrer" target="_blank" title="Facebook"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M22 12a10 10 0 1 0-11.56 9.87v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.23.2 2.23.2v2.46h-1.26c-1.24 0-1.62.77-1.62 1.56V12h2.77l-.44 2.88h-2.33v6.99A10 10 0 0 0 22 12Z" fill="currentColor"></path></svg></a><a aria-label="Instagram do Colonial Esporte Clube" href="https://www.instagram.com/colonialesporteclube/" rel="noopener noreferrer" target="_blank" title="Instagram"><svg aria-hidden="true" viewbox="0 0 24 24"><rect fill="none" height="19" rx="5.5" stroke="currentColor" stroke-width="2" width="19" x="2.5" y="2.5"></rect><circle cx="12" cy="12" fill="none" r="4.2" stroke="currentColor" stroke-width="2"></circle><circle cx="17.7" cy="6.5" fill="currentColor" r="1.3"></circle></svg></a></div></div></div>
@@ -961,9 +986,7 @@ body:has(#futebolModal[open]) { overflow: hidden !important; }
 
 
 <div id="cec-transicao-cobertura" aria-label="Fotografia da fachada com sobreposição das seções durante a rolagem">
-<section id="cec-parallax-painel" aria-label="Fachada do Colonial Esporte Clube">
-  <img alt="Fachada do Colonial Esporte Clube" src="Fachada do Colonial Esporte Clube.png" loading="eager" decoding="async">
-</section>
+
 <div id="cec-cobertura-superior">
 <section class="container" id="noticias">
   <div class="section-head">
@@ -1032,6 +1055,9 @@ body:has(#futebolModal[open]) { overflow: hidden !important; }
 </style>
 </section>
 </div>
+<section id="cec-parallax-painel" aria-label="Fachada do Colonial Esporte Clube">
+  <img alt="Fachada do Colonial Esporte Clube" src="Fachada do Colonial Esporte Clube.png" loading="eager" decoding="async">
+</section>
 <div id="cec-intervalo-foto" aria-hidden="true"></div>
 
 
@@ -1280,6 +1306,30 @@ biribaModal.addEventListener('click',e=>{if(e.target===biribaModal)biribaModal.c
  // Verifica também o fechamento feito por scripts próprios do site.
  window.addEventListener('load',()=>setTimeout(exibir,1200),{once:true});
  setTimeout(exibir,2200);
+})();
+</script>
+
+<script id="cec-fachada-mobile-rolagem">
+(function(){
+  const painel=document.getElementById('cec-parallax-painel');
+  if(!painel)return;
+  const mobile=window.matchMedia('(max-width:650px)');
+  let pendente=false;
+  function atualizar(){
+    pendente=false;
+    if(!mobile.matches){painel.style.removeProperty('--cec-mobile-deslocamento');return;}
+    const r=painel.getBoundingClientRect();
+    const topo=document.querySelector('.header');
+    const limite=topo?topo.getBoundingClientRect().bottom:0;
+    const progresso=Math.max(0,Math.min(1,(limite+r.height-r.top)/(2*r.height||1)));
+    painel.style.setProperty('--cec-mobile-deslocamento',(-36+36*progresso)+'px');
+  }
+  function agendar(){if(!pendente){pendente=true;requestAnimationFrame(atualizar);}}
+  window.addEventListener('scroll',agendar,{passive:true});
+  window.addEventListener('resize',agendar,{passive:true});
+  window.addEventListener('pageshow',agendar);
+  if(window.visualViewport)window.visualViewport.addEventListener('resize',agendar,{passive:true});
+  agendar();
 })();
 </script>
 </body></html>
